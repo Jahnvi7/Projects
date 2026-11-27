@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusHive — College Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon"><i class="fas fa-graduation-cap"></i></div>
+      <div>
+        <h1>CampusHive</h1>
+        <span>College Management System</span>
+      </div>
+    </div>
+    <h2 class="login-title">Welcome back</h2>
+    <p class="login-sub">Sign in to your portal to continue</p>
+
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="selectRole('admin', this)">Admin</button>
+      <button class="role-tab" onclick="selectRole('faculty', this)">Faculty</button>
+      <button class="role-tab" onclick="selectRole('student', this)">Student</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input class="form-input" type="email" placeholder="you@college.edu" id="login-email">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" placeholder="••••••••" id="login-password">
+    </div>
+
+    <button class="login-btn" onclick="doLogin()">
+      <i class="fas fa-sign-in-alt" style="margin-right:6px"></i> Sign In to Portal
+    </button>
+
+    <p style="margin-top:18px; font-size:12px; color:rgba(255,255,255,0.3); text-align:center">
+      Demo: any credentials work · Select a role above
+    </p>
+  </div>
+</div>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal-backdrop" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()" id="modal-content">
+    <div class="modal-header">
+      <h3 class="modal-title" id="modal-title">Modal</h3>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- APP -->
+<div id="app">
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo-icon"><i class="fas fa-graduation-cap"></i></div>
+        <div>
+          <div class="sidebar-logo-text">CampusHive</div>
+          <div class="sidebar-logo-sub">Management Portal</div>
+        </div>
+      </div>
+
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar-text">A</div>
+        <div>
+          <div class="user-name" id="sidebar-user-name">Admin User</div>
+          <div class="user-role" id="sidebar-user-role">Administrator</div>
+        </div>
+      </div>
+
+      <div class="sidebar-nav" id="sidebar-nav">
+        <!-- rendered by JS -->
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" onclick="doLogout()">
+          <i class="fas fa-sign-out-alt"></i> Sign Out
+        </button>
+      </div>
+    </nav>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div>
+            <h2 id="topbar-title">Dashboard</h2>
+            <span id="topbar-sub">Welcome back</span>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="topbar-btn" onclick="showToast('3 new notifications', 'success')">
+            <i class="fas fa-bell"></i>
+            <span class="topbar-badge"></span>
+          </button>
+          <button class="topbar-btn" onclick="showToast('Messages coming soon')">
+            <i class="fas fa-envelope"></i>
+          </button>
+          <button class="topbar-btn" title="Settings" onclick="showToast('Settings coming soon')">
+            <i class="fas fa-cog"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- DASHBOARD (shared) -->
+        <div class="page active" id="page-dashboard">
+          <div id="dash-content"></div>
+        </div>
+
+        <!-- ATTENDANCE -->
+        <div class="page" id="page-attendance">
+          <div class="page-title">Attendance Tracker</div>
+          <div class="page-desc">Monitor class attendance across all subjects</div>
+          <div class="grid-3-1" style="gap:20px">
+            <div class="card">
+              <div class="section-header">
+                <div>
+                  <div class="card-title">Subject-wise Attendance</div>
+                  <div class="card-sub">Current semester · 2024–25</div>
+                </div>
+                <button class="btn btn-primary btn-sm" onclick="openMarkAttendance()"><i class="fas fa-plus"></i> Mark</button>
+              </div>
+              <div id="attendance-list"></div>
+            </div>
+            <div>
+              <div class="card" style="margin-bottom:20px">
+                <div class="card-title">Overall</div>
+                <div class="card-sub">All subjects combined</div>
+                <div class="progress-ring-wrap">
+                  <svg width="120" height="120" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="10"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#10b981" stroke-width="10"
+                      stroke-dasharray="251 314" stroke-dashoffset="-78"
+                      stroke-linecap="round" style="transform:rotate(-90deg);transform-origin:center"/>
+                    <text x="60" y="64" text-anchor="middle" font-family="Sora" font-size="20" font-weight="800" fill="#0f172a">80%</text>
+                  </svg>
+                </div>
+                <div style="text-align:center;font-size:12px;color:var(--text-muted)">Attendance Rate</div>
+              </div>
+              <div class="card">
+                <div class="card-title">Legend</div>
+                <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+                  <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+                    <div style="width:12px;height:12px;border-radius:3px;background:var(--success)"></div> ≥75% Safe
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+                    <div style="width:12px;height:12px;border-radius:3px;background:var(--warning)"></div> 65–74% Warning
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+                    <div style="width:12px;height:12px;border-radius:3px;background:var(--danger)"></div> &lt;65% Critical
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TIMETABLE -->
+        <div class="page" id="page-timetable">
+          <div class="page-title">Class Timetable</div>
+          <div class="page-desc">Weekly schedule · Semester VI · Section A</div>
+          <div class="card">
+            <div class="timetable-grid" id="timetable-grid"></div>
+          </div>
+        </div>
+
+        <!-- ASSIGNMENTS -->
+        <div class="page" id="page-assignments">
+          <div class="page-title">Assignments</div>
+          <div class="page-desc">Submit and track all your course assignments</div>
+          <div class="section-header">
+            <div class="search-bar">
+              <i class="fas fa-search"></i>
+              <input type="text" placeholder="Search assignments…">
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-outline btn-sm"><i class="fas fa-filter"></i> Filter</button>
+              <button class="btn btn-primary btn-sm" onclick="openUploadModal()"><i class="fas fa-upload"></i> Upload</button>
+            </div>
+          </div>
+          <div id="assignments-list"></div>
+        </div>
+
+        <!-- NOTICES -->
+        <div class="page" id="page-notices">
+          <div class="page-title">Notice Board</div>
+          <div class="page-desc">Official announcements and updates from the institution</div>
+          <div class="grid-3-1">
+            <div>
+              <div id="notices-list"></div>
+            </div>
+            <div class="card" style="height:fit-content">
+              <div class="card-title">Categories</div>
+              <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+                <button class="btn btn-outline" style="justify-content:space-between;width:100%">Academic <span class="badge badge-blue">4</span></button>
+                <button class="btn btn-outline" style="justify-content:space-between;width:100%">Events <span class="badge badge-green">2</span></button>
+                <button class="btn btn-outline" style="justify-content:space-between;width:100%">Exam <span class="badge badge-yellow">3</span></button>
+                <button class="btn btn-outline" style="justify-content:space-between;width:100%">Holiday <span class="badge badge-grey">1</span></button>
+                <button class="btn btn-outline" style="justify-content:space-between;width:100%">Sports <span class="badge badge-green">2</span></button>
+              </div>
+              <button class="btn btn-primary" style="width:100%;margin-top:16px;justify-content:center" onclick="openPostNoticeModal()">
+                <i class="fas fa-plus"></i> Post Notice
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLACEMENT -->
+        <div class="page" id="page-placement">
+          <div class="page-title">Placement Cell</div>
+          <div class="page-desc">Campus recruitment drives and job opportunities</div>
+          <div class="section-header">
+            <div class="search-bar">
+              <i class="fas fa-search"></i>
+              <input type="text" placeholder="Search companies…">
+            </div>
+            <button class="btn btn-primary btn-sm"><i class="fas fa-bell"></i> Get Alerts</button>
+          </div>
+          <div class="grid-3" id="placement-grid" style="margin-top:4px"></div>
+        </div>
+
+        <!-- LOST & FOUND -->
+        <div class="page" id="page-lostandfound">
+          <div class="page-title">Lost &amp; Found</div>
+          <div class="page-desc">Report or claim lost items on campus</div>
+          <div class="section-header">
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-primary" onclick="openLostReport()"><i class="fas fa-plus"></i> Report Item</button>
+              <button class="btn btn-outline"><i class="fas fa-search"></i> Search Items</button>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn btn-outline btn-sm badge-red" style="color:var(--danger)">Lost (12)</button>
+              <button class="btn btn-outline btn-sm badge-green" style="color:var(--success)">Found (8)</button>
+            </div>
+          </div>
+          <div class="grid-3" id="lf-grid"></div>
+        </div>
+
+        <!-- COMPLAINTS -->
+        <div class="page" id="page-complaints">
+          <div class="page-title">Complaint Management</div>
+          <div class="page-desc">Submit and track grievances and feedback</div>
+          <div class="section-header">
+            <span style="font-size:13px;color:var(--text-muted)">4 open complaints</span>
+            <button class="btn btn-primary btn-sm" onclick="openComplaintModal()"><i class="fas fa-plus"></i> New Complaint</button>
+          </div>
+          <div id="complaints-list"></div>
+        </div>
+
+        <!-- STUDENTS (admin) -->
+        <div class="page" id="page-students">
+          <div class="page-title">Students</div>
+          <div class="page-desc">Manage all enrolled students</div>
+          <div class="section-header">
+            <div class="search-bar">
+              <i class="fas fa-search"></i>
+              <input type="text" placeholder="Search students…">
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Add student modal coming soon')"><i class="fas fa-user-plus"></i> Add Student</button>
+          </div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Roll No</th>
+                    <th>Branch</th>
+                    <th>Semester</th>
+                    <th>Attendance</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="students-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- FACULTY -->
+        <div class="page" id="page-faculty">
+          <div class="page-title">Faculty</div>
+          <div class="page-desc">Manage all faculty members</div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Faculty</th>
+                    <th>Department</th>
+                    <th>Subjects</th>
+                    <th>Classes</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="faculty-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- GRADES (student) -->
+        <div class="page" id="page-grades">
+          <div class="page-title">My Grades</div>
+          <div class="page-desc">Academic performance & report cards</div>
+          <div class="card">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Internal</th>
+                    <th>External</th>
+                    <th>Total</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><b>Data Structures</b></td><td>38/40</td><td>58/60</td><td>96/100</td><td><span class="badge badge-green">A+</span></td><td><span class="badge badge-green">Pass</span></td></tr>
+                  <tr><td><b>Operating Systems</b></td><td>35/40</td><td>52/60</td><td>87/100</td><td><span class="badge badge-green">A</span></td><td><span class="badge badge-green">Pass</span></td></tr>
+                  <tr><td><b>DBMS</b></td><td>30/40</td><td>48/60</td><td>78/100</td><td><span class="badge badge-blue">B+</span></td><td><span class="badge badge-green">Pass</span></td></tr>
+                  <tr><td><b>Computer Networks</b></td><td>28/40</td><td>44/60</td><td>72/100</td><td><span class="badge badge-blue">B</span></td><td><span class="badge badge-green">Pass</span></td></tr>
+                  <tr><td><b>Software Engineering</b></td><td>22/40</td><td>38/60</td><td>60/100</td><td><span class="badge badge-yellow">C</span></td><td><span class="badge badge-yellow">Borderline</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+    </div><!-- /main -->
+  </div><!-- /layout -->
+</div><!-- /app -->
+<script src="script.js"></script>
+</body>
+</html>
